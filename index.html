@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Chat con Internet</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: sans-serif; background: #f0f4ff; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 30px 16px; }
+    .container { background: white; border-radius: 16px; padding: 28px; max-width: 680px; width: 100%; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    h2 { color: #4f46e5; margin-bottom: 20px; }
+    textarea { width: 100%; padding: 12px; font-size: 15px; border: 2px solid #e0e7ff; border-radius: 10px; resize: vertical; min-height: 80px; }
+    button { margin-top: 12px; width: 100%; padding: 14px; background: #4f46e5; color: white; border: none; border-radius: 10px; font-size: 16px; cursor: pointer; }
+    button:hover { background: #4338ca; }
+    #loader { text-align: center; color: #888; margin-top: 16px; display: none; }
+    #resp { margin-top: 20px; background: #f8faff; border-left: 4px solid #4f46e5; padding: 16px; border-radius: 8px; white-space: pre-wrap; line-height: 1.6; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🔍 Mi Chat con búsqueda en internet</h2>
+    <textarea id="q" placeholder="Escribe tu pregunta aquí..."></textarea>
+    <button onclick="ask()">Enviar pregunta</button>
+    <div id="loader">⏳ Buscando en internet y procesando...</div>
+    <div id="resp"></div>
+  </div>
+
+  <script>
+    const BACKEND = "https://mi-rag-backend-xov7.onrender.com";
+
+    async function ask() {
+      const q = document.getElementById("q").value.trim();
+      if (!q) return alert("Escribe una pregunta primero");
+
+      document.getElementById("loader").style.display = "block";
+      document.getElementById("resp").style.display = "none";
+
+      try {
+        const res = await fetch(`${BACKEND}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q })
+        });
+        const data = await res.json();
+        document.getElementById("resp").innerText = data.answer;
+        document.getElementById("resp").style.display = "block";
+      } catch (e) {
+        alert("Error conectando con el servidor. Espera un momento y vuelve a intentar.");
+      }
+
+      document.getElementById("loader").style.display = "none";
+    }
+  </script>
+</body>
+</html>
